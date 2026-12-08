@@ -17,6 +17,7 @@ import com.cobblemon.mod.common.client.battle.SingleActionRequest;
 import com.cobblemon.mod.common.pokemon.FormData;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.Species;
+import com.newbulaco.showdown.config.ShowdownClientConfig;
 import com.newbulaco.showdown.CobblemonShowdown;
 import com.newbulaco.showdown.api.ShowdownAPI;
 import com.newbulaco.showdown.api.content.CustomFieldCondition;
@@ -81,7 +82,7 @@ public class BattleOverlayRenderer {
     @SubscribeEvent
     public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
         String screenName = event.getScreen().getClass().getName();
-        if (!screenName.contains("BattleGUI")) {
+        if (!screenName.contains("BattleGUI") || !ShowdownClientConfig.BATTLE_OVERLAY.get()) {
             return;
         }
 
@@ -92,7 +93,9 @@ public class BattleOverlayRenderer {
             Minecraft mc = Minecraft.getInstance();
             GuiGraphics graphics = event.getGuiGraphics();
 
-            renderMoveEffectiveness(graphics, battle, mc);
+            if (ShowdownClientConfig.MOVE_EFFECTIVENESS.get()) {
+                renderMoveEffectiveness(graphics, battle, mc);
+            }
             renderFieldStatus(graphics, mc);
 
             int allyNextY = renderPartyStatus(graphics, battle, mc, true);

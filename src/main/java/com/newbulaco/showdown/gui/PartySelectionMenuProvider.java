@@ -427,9 +427,10 @@ public class PartySelectionMenuProvider implements MenuProvider {
                 .withStyle(ChatFormatting.GRAY))));
 
         if (displayPokemon.getAbility() != null) {
-            Component abilityName = Component.literal(displayPokemon.getAbility().getDisplayName())
-                .withStyle(ChatFormatting.GOLD);
-            if (!abilityName.getString().isEmpty()) {
+            String abilityKey = displayPokemon.getAbility().getDisplayName();
+            if (!abilityKey.isEmpty()) {
+                // getDisplayName is a lang key, the client resolves it
+                Component abilityName = Component.translatable(abilityKey).withStyle(ChatFormatting.GOLD);
                 loreTag.add(StringTag.valueOf(Component.Serializer.toJson(
                     Component.translatable("tooltip.cobblemon_showdown.pokemon_info.ability", abilityName)
                         .withStyle(ChatFormatting.GRAY))));
@@ -538,9 +539,10 @@ public class PartySelectionMenuProvider implements MenuProvider {
             Component.translatable("tooltip.cobblemon_showdown.pokemon_info.hp", hpValue).withStyle(ChatFormatting.GRAY))));
 
         if (displayPokemon.getAbility() != null) {
-            Component abilityName = Component.literal(displayPokemon.getAbility().getDisplayName())
-                .withStyle(ChatFormatting.GOLD);
-            if (!abilityName.getString().isEmpty()) {
+            String abilityKey = displayPokemon.getAbility().getDisplayName();
+            if (!abilityKey.isEmpty()) {
+                // getDisplayName is a lang key, the client resolves it
+                Component abilityName = Component.translatable(abilityKey).withStyle(ChatFormatting.GOLD);
                 loreTag.add(StringTag.valueOf(Component.Serializer.toJson(
                     Component.translatable("tooltip.cobblemon_showdown.pokemon_info.ability", abilityName)
                         .withStyle(ChatFormatting.GRAY))));

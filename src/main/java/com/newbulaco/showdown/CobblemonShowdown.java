@@ -1,6 +1,7 @@
 package com.newbulaco.showdown;
 
 import com.mojang.logging.LogUtils;
+import com.newbulaco.showdown.config.ShowdownClientConfig;
 import com.newbulaco.showdown.config.ShowdownConfig;
 import com.newbulaco.showdown.battle.BattleManager;
 import com.newbulaco.showdown.battle.BattleTimer;
@@ -23,6 +24,8 @@ import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -44,6 +47,9 @@ public class CobblemonShowdown {
 
     public CobblemonShowdown() {
         ShowdownConfig.register();
+        ShowdownClientConfig.register();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> com.newbulaco.showdown.client.gui.config.ShowdownConfigScreen.register());
 
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);

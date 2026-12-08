@@ -123,113 +123,119 @@ public class ChallengeCommand {
 
     private static int challengePlayerInternal(CommandContext<CommandSourceStack> context, Challenge.ItemBet itemBet) {
         try {
-            ServerPlayer challenger = context.getSource().getPlayerOrException();
-            ServerPlayer challenged = EntityArgument.getPlayer(context, "player");
-            String formatId = StringArgumentType.getString(context, "format");
-
-            if (challenger.getUUID().equals(challenged.getUUID())) {
-                sendError(context.getSource(), Component.translatable("command.cobblemon_showdown.challenge.player.cannot_self"));
-                return 0;
-            }
-
-            if (ShowdownConfig.isChallengeRadiusEnabled()) {
-                double distance = challenger.distanceTo(challenged);
-                double maxDistance = ShowdownConfig.getChallengeRadius();
-                if (distance > maxDistance) {
-                    sendError(context.getSource(), Component.translatable(
-                        "command.cobblemon_showdown.challenge.player.out_of_range",
-                        (int) maxDistance,
-                        challenged.getName()));
-                    return 0;
-                }
-            }
-
-            FormatManager formatManager = CobblemonShowdown.getFormatManager();
-            if (formatManager == null || !formatManager.hasFormat(formatId)) {
-                sendError(context.getSource(), Component.translatable(
-                    "command.cobblemon_showdown.challenge.player.invalid_format",
-                    formatId));
-                Collection<String> formatIds = formatManager != null ? formatManager.getFormatIds() : Collections.emptyList();
-                if (!formatIds.isEmpty()) {
-                    sendInfo(context.getSource(), Component.translatable(
-                        "command.cobblemon_showdown.challenge.player.format_list",
-                        String.join(", ", formatIds)));
-                }
-                return 0;
-            }
-
-            Format format = formatManager.getFormat(formatId);
-            ChallengeManager challengeManager = CobblemonShowdown.getChallengeManager();
-
-            if (challengeManager.hasChallenge(challenged.getUUID())) {
-                sendError(context.getSource(), Component.translatable(
-                    "command.cobblemon_showdown.challenge.player.pending_player",
-                    challenged.getName()));
-                return 0;
-            }
-
-            boolean created = challengeManager.createChallenge(
-                    challenger.getUUID(),
-                    challenged.getUUID(),
-                    formatId,
-                    itemBet
-            );
-
-            if (!created) {
-                sendError(context.getSource(), Component.translatable("command.cobblemon_showdown.challenge.player.failed"));
-                return 0;
-            }
-
-            sendSuccess(context.getSource(), Component.translatable(
-                "command.cobblemon_showdown.challenge.player.sent",
-                challenged.getName()));
-            if (itemBet != null) {
-                sendInfo(context.getSource(), Component.translatable(
-                    "command.cobblemon_showdown.challenge.player.bet",
-                    itemBet));
-            }
-
-            MutableComponent bettedItem = Component.empty();
-            if (itemBet != null) {
-                bettedItem.append(Component.empty().withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal("\n  "))
-                        .append(Component.translatable("command.cobblemon_showdown.challenge.player.bet",
-                            Component.literal(String.valueOf(itemBet)).withStyle(ChatFormatting.GOLD))));
-            }
-
-            MutableComponent acceptButton = Component.translatable("command.cobblemon_showdown.challenge.player.receive.accept")
-                    .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)
-                    .withStyle(style -> style
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                    Component.translatable("command.cobblemon_showdown.challenge.player.receive.accept.msg")))
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
-                                    "/showdown accept " + challenger.getName().getString())));
-
-            MutableComponent denyButton = Component.translatable("command.cobblemon_showdown.challenge.player.receive.deny")
-                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
-                    .withStyle(style -> style
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                    Component.translatable("command.cobblemon_showdown.challenge.player.receive.deny.msg")))
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
-                                    "/showdown deny " + challenger.getName().getString())));
-
-            Component message = Component.translatable(
-                "command.cobblemon_showdown.challenge.player.receive",
-                challenger.getName().copy().withStyle(ChatFormatting.YELLOW),
-                Component.literal(format.getName()).withStyle(ChatFormatting.AQUA),
-                bettedItem,
-                acceptButton,
-                denyButton
-                ).withStyle(ChatFormatting.GOLD);
-
-            challenged.sendSystemMessage(message);
-
-            return 1;
-
+            return sendChallenge(
+                    context.getSource(),
+                    context.getSource().getPlayerOrException(),
+                    EntityArgument.getPlayer(context, "player"),
+                    StringArgumentType.getString(context, "format"),
+                    itemBet);
         } catch (Exception e) {
             sendError(context.getSource(), Component.translatable("command.cobblemon_showdown.challenge.player.error", e.getMessage()));
             return 0;
         }
+    }
+
+    // shared by the command and the challenge screen, so both go through the same checks
+    public static int sendChallenge(CommandSourceStack source, ServerPlayer challenger, ServerPlayer challenged,
+                                    String formatId, Challenge.ItemBet itemBet) {
+        if (challenger.getUUID().equals(challenged.getUUID())) {
+            sendError(source, Component.translatable("command.cobblemon_showdown.challenge.player.cannot_self"));
+            return 0;
+        }
+
+        if (ShowdownConfig.isChallengeRadiusEnabled()) {
+            double distance = challenger.distanceTo(challenged);
+            double maxDistance = ShowdownConfig.getChallengeRadius();
+            if (distance > maxDistance) {
+                sendError(source, Component.translatable(
+                    "command.cobblemon_showdown.challenge.player.out_of_range",
+                    (int) maxDistance,
+                    challenged.getName()));
+                return 0;
+            }
+        }
+
+        FormatManager formatManager = CobblemonShowdown.getFormatManager();
+        if (formatManager == null || !formatManager.hasFormat(formatId)) {
+            sendError(source, Component.translatable(
+                "command.cobblemon_showdown.challenge.player.invalid_format",
+                formatId));
+            Collection<String> formatIds = formatManager != null ? formatManager.getFormatIds() : Collections.emptyList();
+            if (!formatIds.isEmpty()) {
+                sendInfo(source, Component.translatable(
+                    "command.cobblemon_showdown.challenge.player.format_list",
+                    String.join(", ", formatIds)));
+            }
+            return 0;
+        }
+
+        Format format = formatManager.getFormat(formatId);
+        ChallengeManager challengeManager = CobblemonShowdown.getChallengeManager();
+
+        if (challengeManager.hasChallenge(challenged.getUUID())) {
+            sendError(source, Component.translatable(
+                "command.cobblemon_showdown.challenge.player.pending_player",
+                challenged.getName()));
+            return 0;
+        }
+
+        boolean created = challengeManager.createChallenge(
+                challenger.getUUID(),
+                challenged.getUUID(),
+                formatId,
+                itemBet
+        );
+
+        if (!created) {
+            sendError(source, Component.translatable("command.cobblemon_showdown.challenge.player.failed"));
+            return 0;
+        }
+
+        sendSuccess(source, Component.translatable(
+            "command.cobblemon_showdown.challenge.player.sent",
+            challenged.getName()));
+        if (itemBet != null) {
+            sendInfo(source, Component.translatable(
+                "command.cobblemon_showdown.challenge.player.bet",
+                itemBet));
+        }
+
+        MutableComponent bettedItem = Component.empty();
+        if (itemBet != null) {
+            bettedItem.append(Component.empty().withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal("\n  "))
+                    .append(Component.translatable("command.cobblemon_showdown.challenge.player.bet",
+                        Component.literal(String.valueOf(itemBet)).withStyle(ChatFormatting.GOLD))));
+        }
+
+        MutableComponent acceptButton = Component.translatable("command.cobblemon_showdown.challenge.player.receive.accept")
+                .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)
+                .withStyle(style -> style
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                                Component.translatable("command.cobblemon_showdown.challenge.player.receive.accept.msg")))
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
+                                "/showdown accept " + challenger.getName().getString())));
+
+        MutableComponent denyButton = Component.translatable("command.cobblemon_showdown.challenge.player.receive.deny")
+                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+                .withStyle(style -> style
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                                Component.translatable("command.cobblemon_showdown.challenge.player.receive.deny.msg")))
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
+                                "/showdown deny " + challenger.getName().getString())));
+
+        Component message = Component.translatable(
+            "command.cobblemon_showdown.challenge.player.receive",
+            challenger.getName().copy().withStyle(ChatFormatting.YELLOW),
+            Component.literal(format.getName()).withStyle(ChatFormatting.AQUA),
+            bettedItem,
+            acceptButton,
+            denyButton
+            ).withStyle(ChatFormatting.GOLD);
+
+        challenged.sendSystemMessage(message);
+
+        return 1;
     }
 
     private static int acceptChallenge(CommandContext<CommandSourceStack> context) {

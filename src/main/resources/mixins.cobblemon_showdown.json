@@ -15,7 +15,10 @@
     "client.InfoWidgetMixin",
     "client.MovesWidgetMixin",
     "client.BattleGeneralActionSelectionMixin",
-    "client.BattleMadeInvalidChoiceHandlerMixin"
+    "client.BattleMadeInvalidChoiceHandlerMixin",
+    "client.InteractWheelGUIAccessor",
+    "client.InteractWheelGuiFactoryMixin",
+    "client.InteractWheelButtonMixin"
   ],
   "mixins": [
     "GraalShowdownServiceMixin",
@@ -30,7 +33,8 @@
     "RequestInstructionMixin",
     "BattleActorMixin",
     "MoveActionResponseMixin",
-    "SwitchActionResponseMixin"
+    "SwitchActionResponseMixin",
+    "RequestInteractionsHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

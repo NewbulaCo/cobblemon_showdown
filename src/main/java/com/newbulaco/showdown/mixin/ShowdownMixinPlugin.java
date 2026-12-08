@@ -39,7 +39,8 @@ public class ShowdownMixinPlugin implements IMixinConfigPlugin {
             if (mixinClassName.contains("PCGUIMixin")
                     || mixinClassName.contains("BattleSwitchPokemonSelectionMixin")
                     || mixinClassName.contains("BattleGeneralActionSelectionMixin")
-                    || mixinClassName.contains("BattleMadeInvalidChoiceHandlerMixin")) {
+                    || mixinClassName.contains("BattleMadeInvalidChoiceHandlerMixin")
+                    || mixinClassName.contains("InteractWheel")) {
                 return false;
             }
             // safe to always apply since it checks namespace, but needs cobblemon for party access

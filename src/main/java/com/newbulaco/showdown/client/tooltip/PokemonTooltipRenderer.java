@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import com.newbulaco.showdown.client.ShowdownKeybinds;
+import com.newbulaco.showdown.config.ShowdownClientConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -23,7 +24,7 @@ public class PokemonTooltipRenderer {
      * @param requireShift if true, only show tooltip when shift is held (for PC to reduce clutter)
      */
     public static void renderTooltip(GuiGraphics graphics, Pokemon pokemon, int mouseX, int mouseY, boolean requireShift) {
-        if (pokemon == null) return;
+        if (pokemon == null || !ShowdownClientConfig.POKEMON_TOOLTIPS.get()) return;
 
         if (requireShift && !ShowdownKeybinds.isShowInfoDown()) {
             return;

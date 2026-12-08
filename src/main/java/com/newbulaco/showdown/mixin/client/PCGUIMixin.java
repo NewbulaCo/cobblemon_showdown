@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.client.gui.pc.PCGUI;
 import com.cobblemon.mod.common.client.storage.ClientPC;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.newbulaco.showdown.client.gui.pc.PCSortPanel;
+import com.newbulaco.showdown.config.ShowdownClientConfig;
 import com.newbulaco.showdown.client.tooltip.PokemonTooltipRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -326,7 +327,9 @@ public abstract class PCGUIMixin extends Screen {
 
         ClientPC pc = cobblemonShowdown$getPC();
         if (pc != null) {
-            cobblemonShowdown$sortPanel = new PCSortPanel(sortX, sortY, pc, this::cobblemonShowdown$getCurrentBox);
+            if (ShowdownClientConfig.PC_SORT_PANEL.get()) {
+                cobblemonShowdown$sortPanel = new PCSortPanel(sortX, sortY, pc, this::cobblemonShowdown$getCurrentBox);
+            }
 
             if (cobblemonShowdown$lastBox > 0 && cobblemonShowdown$lastBox < pc.getBoxes().size()) {
                 cobblemonShowdown$setCurrentBox(cobblemonShowdown$lastBox);
@@ -364,7 +367,7 @@ public abstract class PCGUIMixin extends Screen {
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true, require = 0)
     private void cobblemonShowdown$onMouseScrolled(double mouseX, double mouseY, double delta,
             CallbackInfoReturnable<Boolean> cir) {
-        if (!cobblemonShowdown$isMouseOverBoxArea(mouseX, mouseY)) {
+        if (!ShowdownClientConfig.PC_SCROLL_BOXES.get() || !cobblemonShowdown$isMouseOverBoxArea(mouseX, mouseY)) {
             return;
         }
 
@@ -373,6 +376,10 @@ public abstract class PCGUIMixin extends Screen {
 
         if (boxCount <= 1) {
             return;
+        }
+
+        if (ShowdownClientConfig.INVERT_PC_SCROLL.get()) {
+            delta = -delta;
         }
 
         int newBox;

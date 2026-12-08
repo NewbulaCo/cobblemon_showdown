@@ -52,10 +52,17 @@ public class PCSortPanel {
     private void initButtons() {
         var font = Minecraft.getInstance().font;
 
+        // wide enough for either label, otherwise the button scrolls its text.
+        // grows to the left so it stays clear of the PC itself.
+        int toggleW = Math.max(TOGGLE_WIDTH, 8 + Math.max(
+                font.width(Component.translatable("cobblemon_showdown.pc_sort.sort")),
+                font.width(Component.translatable("cobblemon_showdown.pc_sort.sort.expanded"))));
+        toggleW = Math.min(toggleW, x + TOGGLE_WIDTH);
+
         toggleButton = Button.builder(
             Component.translatable("cobblemon_showdown.pc_sort.sort").withStyle(ChatFormatting.WHITE),
             btn -> toggleExpanded()
-        ).bounds(x, y, TOGGLE_WIDTH, TOGGLE_HEIGHT).build();
+        ).bounds(x + TOGGLE_WIDTH - toggleW, y, toggleW, TOGGLE_HEIGHT).build();
         toggleButton.setTooltip(Tooltip.create(
             Component.translatable("cobblemon_showdown.pc_sort.sort.description")));
 

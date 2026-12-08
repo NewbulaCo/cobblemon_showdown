@@ -3,6 +3,9 @@ package com.newbulaco.showdown.network;
 import com.newbulaco.showdown.CobblemonShowdown;
 import com.newbulaco.showdown.network.packets.BattleClearPacket;
 import com.newbulaco.showdown.network.packets.BattleStatePacket;
+import com.newbulaco.showdown.network.packets.ChallengeFormatsRequestPacket;
+import com.newbulaco.showdown.network.packets.ChallengeFormatsResponsePacket;
+import com.newbulaco.showdown.network.packets.ChallengeSendPacket;
 import com.newbulaco.showdown.network.packets.CommandingSyncPacket;
 import com.newbulaco.showdown.network.packets.SeriesStatePacket;
 import com.newbulaco.showdown.network.packets.FieldStatusPacket;
@@ -10,9 +13,11 @@ import com.newbulaco.showdown.network.packets.PartyLearnersRequestPacket;
 import com.newbulaco.showdown.network.packets.PartyLearnersResponsePacket;
 import com.newbulaco.showdown.network.packets.PartyStatusPacket;
 import com.newbulaco.showdown.network.packets.SideConditionPacket;
+import com.newbulaco.showdown.network.packets.SpectateRequestPacket;
 import com.newbulaco.showdown.network.packets.SpectatorStatePacket;
 import com.newbulaco.showdown.network.packets.StatChangePacket;
 import com.newbulaco.showdown.network.packets.VolatileEffectPacket;
+import com.newbulaco.showdown.network.packets.WheelContextPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
@@ -143,6 +148,51 @@ public class ShowdownNetwork {
                 CommandingSyncPacket::encode,
                 CommandingSyncPacket::decode,
                 CommandingSyncPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                ChallengeFormatsRequestPacket.class,
+                ChallengeFormatsRequestPacket::encode,
+                ChallengeFormatsRequestPacket::decode,
+                ChallengeFormatsRequestPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                ChallengeFormatsResponsePacket.class,
+                ChallengeFormatsResponsePacket::encode,
+                ChallengeFormatsResponsePacket::decode,
+                ChallengeFormatsResponsePacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                ChallengeSendPacket.class,
+                ChallengeSendPacket::encode,
+                ChallengeSendPacket::decode,
+                ChallengeSendPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                SpectateRequestPacket.class,
+                SpectateRequestPacket::encode,
+                SpectateRequestPacket::decode,
+                SpectateRequestPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                WheelContextPacket.class,
+                WheelContextPacket::encode,
+                WheelContextPacket::decode,
+                WheelContextPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
 
